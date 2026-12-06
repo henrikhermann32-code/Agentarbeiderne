@@ -1,0 +1,5 @@
+{
+  "name": "agentarbeiderne",
+  "owner": { "name": "henrikhermann32-code" },
+  "plugins": [{ "name": "byggeplass", "source": "./" }]
+}

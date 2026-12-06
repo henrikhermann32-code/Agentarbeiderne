@@ -1,0 +1,6 @@
+{
+  "name": "byggeplass",
+  "version": "0.2.0",
+  "description": "Gjør Claude Code til en byggeplass: tema med tårnkran og stillas, og agentene som arbeidere i et panel. Hold pekeren over en arbeider for å se hva den gjør.",
+  "types": "./types/index.d.ts"
+}
