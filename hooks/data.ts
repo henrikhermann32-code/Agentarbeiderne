@@ -3,7 +3,7 @@ import type { Arbeider, ArbeiderStatus, Hendelse, Plass, Scene } from '../types'
 
 export const KEEP_DONE = 8
 export const KEEP_LOG = 60
-/** Så mange verktøykall per etasje. */
+/** Etasje n krever n ganger så mange verktøykall: 5, så 10, så 15 … Toppen nås etter 390. */
 export const CALLS_PER_FLOOR = 5
 export const MAX_FLOORS = 12
 /** Så mange arbeidere tegnes i bakgrunnsscenen. */
@@ -266,8 +266,28 @@ export function clock(ms: number): string {
   return `${two(d.getHours())}:${two(d.getMinutes())}:${two(d.getSeconds())}`
 }
 
+/** Verktøykall som trengs for de n første etasjene til sammen. */
+export function callsForFloors(n: number): number {
+  return (CALLS_PER_FLOOR * n * (n + 1)) / 2
+}
+
 export function floorsOf(toolCalls: number): number {
-  return Math.min(MAX_FLOORS, Math.floor(toolCalls / CALLS_PER_FLOOR))
+  let n = 0
+  while (n < MAX_FLOORS && callsForFloors(n + 1) <= toolCalls) {
+    n += 1
+  }
+
+  return n
+}
+
+/** Hvor langt det er kommet med neste etasje. */
+export function floorProgress(toolCalls: number): { done: number; need: number; isTop: boolean } {
+  const n = floorsOf(toolCalls)
+  if (n >= MAX_FLOORS) {
+    return { done: 1, need: 1, isTop: true }
+  }
+
+  return { done: toolCalls - callsForFloors(n), need: CALLS_PER_FLOOR * (n + 1), isTop: false }
 }
 
 export function bricks(toolCount: number): string {
@@ -379,7 +399,7 @@ export function report(agents: readonly Arbeider[], plass: Plass, log: readonly 
   const lines: string[] = [
     '🏗️ Dagsrapport fra byggeplassen',
     '',
-    `Etasjer: ${floors} av ${MAX_FLOORS} (${plass.toolCalls} verktøykall, ${CALLS_PER_FLOOR} per etasje)`,
+    `Etasjer: ${floors} av ${MAX_FLOORS} (${plass.toolCalls} verktøykall; hver etasje krever ${CALLS_PER_FLOOR} flere enn den forrige)`,
     `I gang: ${plass.startedAt > 0 ? elapsed(now - plass.startedAt) : 'ukjent'}`,
     `${LEADER_NAME} (Claude): ${plass.leaderCalls} verktøykall`,
     `Arbeidere: ${active.length} i arbeid · ${done.length} ferdig · ${failed.length} feilet eller stoppet (de siste ${KEEP_DONE} ferdige vises)`,
@@ -488,13 +508,13 @@ export function brickBar(added: number, removed: number): { add: string; remove:
 
 /** Bygget i cellen ved meldingsfeltet: etasjer, fremdrift og mannskap. */
 export function besideText(toolCalls: number, figures: readonly string[]): { head: string; bar: string; crew: string } {
-  const filled = toolCalls % CALLS_PER_FLOOR
-  const isTop = floorsOf(toolCalls) >= MAX_FLOORS
+  const progress = floorProgress(toolCalls)
+  const filled = progress.isTop ? CALLS_PER_FLOOR : Math.floor((CALLS_PER_FLOOR * progress.done) / progress.need)
   const shown = figures.slice(0, 3).join('')
 
   return {
     head: `🏗️${floorsOf(toolCalls)}`,
-    bar: isTop ? '▰'.repeat(CALLS_PER_FLOOR) : '▰'.repeat(filled) + '▱'.repeat(CALLS_PER_FLOOR - filled),
+    bar: '▰'.repeat(filled) + '▱'.repeat(CALLS_PER_FLOOR - filled),
     crew: figures.length > 3 ? `${shown}+${figures.length - 3}` : shown,
   }
 }

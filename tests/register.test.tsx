@@ -51,13 +51,17 @@ const SPAWN = {
 
 const CMD = { origin: { kind: 'composer' }, presentation: { isFullscreen: false, columns: 80 } } as const
 
-type Spy = { looks: unknown[]; toasts: string[]; views: unknown[]; statuses: (string | undefined)[] }
+type Spy = { looks: unknown[]; toasts: string[]; views: unknown[]; statuses: (string | undefined)[]; opens: number }
 
 // Det som står under modden: motoren, slik testen spiller den.
 function engine(on: On): Spy {
-  const spy: Spy = { looks: [], toasts: [], views: [], statuses: [] }
+  const spy: Spy = { looks: [], toasts: [], views: [], statuses: [], opens: 0 }
   on('command.register', (_, e) => ({ value: { command: e.name } }))
-  on('ui.open', () => ({ value: { isPlaced: true } }))
+  on('ui.open', () => {
+    spy.opens += 1
+
+    return { value: { isPlaced: true } }
+  })
   on('session.start', (_, e) => ({ cwd: e.cwd }))
   on('theme.set', (_, e) => {
     spy.looks.push(e)
@@ -115,7 +119,8 @@ test('scenen tegnes som levende SVG, og bygget vokser med verktøykallene', asyn
   await before.unmount()
 
   await $.agent.spawn(SPAWN)
-  for (let i = 0; i < 10; i++) {
+  // Første etasje etter 5 kall, andre etter 10 til (15 i alt).
+  for (let i = 0; i < 15; i++) {
     await $.tool.call({ tool: 'Read', file_path: `/x/fil${i}.py`, agentId: 'a1' })
   }
   expect(spy.toasts).toContain('🏗️ Etasje 1 er reist')
@@ -378,7 +383,8 @@ test('cellen ved meldingsfeltet viser etasjer, fremdrift og mannskap', async ($,
       surface,
       props: { maxColumns: 30, floatRows: 10, floatColumns: 80, isWorking: true, view: {} },
     })
-    expect((await ui.find({ type: 'Text' }))?.text).toMatch(/^🏗️1 ▰▰▱▱▱ 👷\S*$/)
+    // 7 kall: første etasje (5) er reist, og 2 av 10 er gjort på den andre.
+    expect((await ui.find({ type: 'Text' }))?.text).toMatch(/^🏗️1 ▰▱▱▱▱ 👷\S*$/)
     await ui.unmount()
   }
 })
@@ -394,4 +400,17 @@ test('meldingene får sperrebånd og blåkopi', async ($, on) => {
       AssistantMessage: { backgroundColor: 'surface-1', fill: { vector: { size: [24, 24], repeat: true } } },
     },
   })
+})
+
+test('panelet åpner seg ikke ved oppstart, bare første gang en arbeider møter opp', async ($, on) => {
+  mock.clock(on, { now: 1_000 })
+  const spy = engine(on)
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  expect(spy.opens).toBe(0)
+
+  await $.agent.spawn(SPAWN)
+  expect(spy.opens).toBe(1)
+
+  await $.agent.spawn({ ...SPAWN, tool_use_id: 't2' })
+  expect(spy.opens).toBe(1)
 })

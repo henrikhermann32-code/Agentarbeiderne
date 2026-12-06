@@ -1,5 +1,12 @@
 {
   "name": "agentarbeiderne",
+  "description": "Claude Code som byggeplass, med agentene som arbeidere.",
   "owner": { "name": "henrikhermann32-code" },
-  "plugins": [{ "name": "byggeplass", "source": "./" }]
+  "plugins": [
+    {
+      "name": "byggeplass",
+      "source": "./",
+      "description": "Agentene som byggeplassarbeidere, Claude som byggeleder, et bygg som vokser bak samtalen og byggekort under hvert verktøykall."
+    }
+  ]
 }

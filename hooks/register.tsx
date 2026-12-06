@@ -5,7 +5,6 @@ import type { Arbeider, ArbeiderStatus, Fane, Hendelse, HendelseType, LederStatu
 
 type Slutt = Extract<ArbeiderStatus, 'ferdig' | 'feilet' | 'stoppet'>
 import {
-  CALLS_PER_FLOOR,
   EMPTY_PLASS,
   EMPTY_SCENE,
   LEADER_FIGURE,
@@ -25,6 +24,7 @@ import {
   doing,
   elapsed,
   figureFor,
+  floorProgress,
   floorsOf,
   hash,
   iconFor,
@@ -61,6 +61,7 @@ const now = atom({ plugin: 'byggeplass', key: 'now' } as const, 0)
 const tab = atom({ plugin: 'byggeplass', key: 'tab' } as const, 'plass')
 const selected = atom({ plugin: 'byggeplass', key: 'selected' } as const, '')
 const shift = atom({ plugin: 'byggeplass', key: 'shift' } as const, 'auto')
+const opened = atom({ plugin: 'byggeplass', key: 'opened' } as const, false)
 // Hvem som gjorde hvert verktøykall, så byggekortet i samtalen kan si det.
 const CALLS = { plugin: 'byggeplass', key: 'calls' } as const
 
@@ -222,7 +223,6 @@ export const register: Register = on => {
     timer = $.clock.every(FRAME_MS, () => {
       void tick($).catch(() => undefined)
     })
-    void $.ui.open({ id: PANE, title: TITLE })
 
     return next(e)
   })
@@ -296,7 +296,10 @@ export const register: Register = on => {
     await update($, now, () => t)
     await syncScene($)
     await refreshStatus($)
-    void $.ui.open({ id: PANE, title: TITLE })
+    if (!(await read($, opened))) {
+      await update($, opened, () => true)
+      void $.ui.open({ id: PANE, title: TITLE })
+    }
 
     return result
   })
@@ -757,8 +760,9 @@ export const register: Register = on => {
       )
     }
 
-    const isTop = floors >= MAX_FLOORS
-    const left = CALLS_PER_FLOOR - (p.toolCalls % CALLS_PER_FLOOR)
+    const progress = floorProgress(p.toolCalls)
+    const isTop = progress.isTop
+    const left = progress.need - progress.done
 
     return (
       <Box flexDirection="column">
@@ -771,8 +775,8 @@ export const register: Register = on => {
         </Box>
         <Progress
           label={isTop ? 'Bygget er reist' : `Etasje ${floors + 1}`}
-          value={isTop ? 1 : p.toolCalls % CALLS_PER_FLOOR}
-          max={isTop ? 1 : CALLS_PER_FLOOR}
+          value={progress.done}
+          max={progress.need}
           valueText={isTop ? 'ferdig' : `${left} kall igjen`}
           color="warning"
         />

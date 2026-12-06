@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMax slice">
+<style>
+.s1{stop-color:#bcd6e6}.s2{stop-color:#e9eef0}
+.sun{fill:#fff6d8;opacity:0.9}
+.cloud{fill:#ffffff;opacity:0.75;animation:drift 160s linear infinite;animation-delay:-0s}
+.cloud2{animation-duration:220s;animation-delay:-90s}
+.star{fill:#ffffff;opacity:0}
+.city{fill:#9fb0bb;opacity:0.45}
+.ground{fill:#b8b1a4}
+.gravel{fill:#9c9486}
+.con{fill:#b9b5ac}
+.slab{fill:#a7a399}
+.rebar{stroke:#8a5a3c;stroke-width:2;fill:none}
+.pole{stroke:#7d848c;stroke-width:4;fill:none}
+.net{fill:#e8710a;opacity:0.28}
+.win{fill:#8ea6b5;opacity:0.35}
+.hut{fill:#e8710a}
+.hutroof{fill:#c4511c}
+.door{fill:#3d4248}
+.lat{stroke:#f2b600;stroke-width:5;fill:none}
+.crane{fill:#f2b600}
+.tie{stroke:#6b6f75;stroke-width:3;fill:none}
+.cab{fill:#3d4248}
+.wt{fill:#7a7f86}
+.cable{stroke:#4a4f55;stroke-width:3}
+.beam{fill:#c4511c}
+.legs{fill:#3d4248}
+.beacon{fill:#e23b2e;animation:beacon 2.4s ease-in-out infinite;animation-delay:-0s}
+.flood{fill:#ffd27a;opacity:0}
+.stripe{fill:#f2b600}
+.stripe2{fill:#2b2b2b}
+.hoist{animation:hoist 23s ease-in-out infinite alternate;animation-delay:-0s;transform-origin:1250px 196px}
+.lift{animation:lift 23s ease-in-out infinite alternate;animation-delay:-0s}
+.sway{animation:sway 7s ease-in-out infinite alternate;animation-delay:-0s;transform-origin:1250px 196px}
+.glow{animation:glow 6s ease-in-out infinite alternate;animation-delay:-0s}
+.w0{animation:w0 16s ease-in-out infinite alternate;animation-delay:-5s}
+@keyframes w0{from{transform:translateX(0)}to{transform:translateX(-119px)}}
+.w1{animation:w1 22s ease-in-out infinite alternate;animation-delay:-2s}
+@keyframes w1{from{transform:translateX(0)}to{transform:translateX(215px)}}
+.w2{animation:w2 17s ease-in-out infinite alternate;animation-delay:-17s}
+@keyframes w2{from{transform:translateX(0)}to{transform:translateX(-89px)}}
+.w3{animation:w3 16s ease-in-out infinite alternate;animation-delay:-28s}
+@keyframes w3{from{transform:translateX(0)}to{transform:translateX(190px)}}
+.w4{animation:w4 22s ease-in-out infinite alternate;animation-delay:-43s}
+@keyframes w4{from{transform:translateX(0)}to{transform:translateX(-75px)}}
+.lead{animation:lead 9s ease-in-out infinite alternate;animation-delay:-0s}
+@keyframes lead{from{transform:translateX(0)}to{transform:translateX(-120px)}}
+.trolley{animation:trolley 46s ease-in-out infinite alternate;animation-delay:-0s}
+@keyframes drift{from{transform:translateX(-400px)}to{transform:translateX(2000px)}}
+@keyframes trolley{from{transform:translateX(0)}to{transform:translateX(-300px)}}
+@keyframes hoist{from{transform:scaleY(1)}to{transform:scaleY(0.62)}}
+@keyframes lift{from{transform:translateY(0)}to{transform:translateY(-104px)}}
+@keyframes sway{from{transform:rotate(-2deg)}to{transform:rotate(2deg)}}
+@keyframes beacon{0%{opacity:0.3}50%{opacity:1}100%{opacity:0.3}}
+@keyframes glow{from{opacity:0.55}to{opacity:0.9}}
+@media (max-aspect-ratio: 3/2){.bld{transform:translateX(90px)}.crn{transform:translateX(-40px)}}
+@media (max-aspect-ratio: 13/10){.bld{transform:translateX(170px)}.crn{transform:translateX(-120px)}}
+@media (max-aspect-ratio: 11/10){.bld{transform:translateX(270px)}.crn{transform:translateX(-220px)}}
+@media (max-aspect-ratio: 9/10){.bld{transform:translateX(370px)}.crn{transform:translateX(-300px)}}
+@media (prefers-color-scheme: dark){
+.s1{stop-color:#0b111b}.s2{stop-color:#1b2433}
+.sun{fill:#e9e4d4;opacity:0.85}
+.cloud{fill:#3a4558;opacity:0.35}
+.star{opacity:0.7}
+.city{fill:#2a3444;opacity:0.8}
+.ground{fill:#26282b}
+.gravel{fill:#1f2123}
+.con{fill:#5d5a55}
+.slab{fill:#4e4b47}
+.pole{stroke:#5c636b}
+.net{opacity:0.22}
+.win{fill:#ffcf70;opacity:0.7}
+.hut{fill:#b8560a}
+.lat{stroke:#d9a300}
+.crane{fill:#d9a300}
+.tie{stroke:#4a4f55}
+.cab{fill:#20242a}
+.flood{opacity:0.13}
+}</style>
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s1"/><stop offset="1" class="s2"/></linearGradient>
+<pattern id="hz" width="40" height="40" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="20" height="40" class="stripe"/><rect x="20" width="20" height="40" class="stripe2"/></pattern>
+</defs>
+<rect width="1600" height="1000" fill="url(#sky)"/>
+<circle cx="640" cy="120" r="42" class="sun"/>
+<g><circle cx="560" cy="90" r="2" class="star"/><circle cx="720" cy="160" r="1.6" class="star"/><circle cx="880" cy="70" r="2" class="star"/><circle cx="1040" cy="130" r="1.5" class="star"/><circle cx="420" cy="220" r="1.4" class="star"/><circle cx="1180" cy="60" r="1.8" class="star"/><circle cx="640" cy="300" r="1.3" class="star"/><circle cx="960" cy="250" r="1.5" class="star"/></g>
+<g class="cloud"><ellipse cx="300" cy="120" rx="90" ry="26"/><ellipse cx="350" cy="104" rx="60" ry="26"/><ellipse cx="250" cy="112" rx="50" ry="20"/></g>
+<g class="cloud cloud2"><ellipse cx="200" cy="260" rx="110" ry="24"/><ellipse cx="260" cy="244" rx="64" ry="24"/></g>
+<path class="city" d="M0 930V860H60V820H110V870H170V800H230V850H300V880H380V840H440V900H520V870H600V905H700V880H800V900H900V870H980V890H1060V850H1120V880H1200V830H1260V870H1340V845H1400V880H1480V860H1600V930Z"/>
+<rect y="925" width="1600" height="75" class="ground"/>
+<rect y="925" width="1600" height="8" class="gravel"/>
+<g class="bld">
+<polygon class="flood" points="700,510 120,930 680,930"/>
+<rect x="696" y="510" width="8" height="420" class="cab"/>
+<rect x="680" y="498" width="40" height="14" rx="3" class="cab"/>
+<rect x="50" y="918" width="370" height="12" class="slab"/>
+<rect x="60" y="870" width="350" height="10" class="slab"/>
+<rect x="60" y="810" width="350" height="10" class="slab"/>
+<rect x="60" y="750" width="350" height="10" class="slab"/>
+<rect x="60" y="690" width="350" height="10" class="slab"/>
+<rect x="60" y="630" width="350" height="10" class="slab"/>
+<rect x="60" y="570" width="350" height="10" class="slab"/>
+<rect x="60" y="510" width="350" height="10" class="slab"/>
+<rect x="60" y="480" width="20" height="450" class="con"/>
+<path d="M65 480V458M75 480V458" class="rebar"/>
+<rect x="170" y="480" width="20" height="450" class="con"/>
+<path d="M175 480V458M185 480V458" class="rebar"/>
+<rect x="280" y="480" width="20" height="450" class="con"/>
+<path d="M285 480V458M295 480V458" class="rebar"/>
+<rect x="388" y="480" width="20" height="450" class="con"/>
+<path d="M393 480V458M403 480V458" class="rebar"/>
+<g class="glow"><rect x="95" y="888" width="50" height="30" class="win"/><rect x="205" y="888" width="50" height="30" class="win"/><rect x="315" y="888" width="50" height="30" class="win"/><rect x="95" y="828" width="50" height="30" class="win"/><rect x="205" y="828" width="50" height="30" class="win"/><rect x="315" y="828" width="50" height="30" class="win"/><rect x="95" y="768" width="50" height="30" class="win"/><rect x="205" y="768" width="50" height="30" class="win"/><rect x="315" y="768" width="50" height="30" class="win"/><rect x="95" y="708" width="50" height="30" class="win"/><rect x="205" y="708" width="50" height="30" class="win"/><rect x="315" y="708" width="50" height="30" class="win"/><rect x="95" y="648" width="50" height="30" class="win"/><rect x="205" y="648" width="50" height="30" class="win"/><rect x="315" y="648" width="50" height="30" class="win"/><rect x="95" y="588" width="50" height="30" class="win"/><rect x="205" y="588" width="50" height="30" class="win"/><rect x="315" y="588" width="50" height="30" class="win"/></g>
+<path class="pole" d="M420 930V470M470 930V470M420 880H470M420 930L470 880M420 830H470M420 780H470M420 830L470 780M420 730H470M420 680H470M420 730L470 680M420 630H470M420 580H470M420 630L470 580M420 530H470M420 480H470M420 530L470 480"/>
+<rect x="416" y="470" width="58" height="220" class="net"/>
+<g class="w0"><title>Tømrer 1 (general-purpose)</title><circle cx="189" cy="833" r="7" fill="#f2b600"/><rect x="182" y="839" width="14" height="19" rx="3" fill="#9acd32"/><rect x="182" y="847" width="14" height="3" fill="#e9e9e9" opacity="0.8"/><rect x="183" y="858" width="12" height="12" class="legs"/></g>
+<g class="w1"><title>Landmåler 1 (Explore)</title><circle cx="174" cy="773" r="7" fill="#e23b2e"/><rect x="167" y="779" width="14" height="19" rx="3" fill="#9acd32"/><rect x="167" y="787" width="14" height="3" fill="#e9e9e9" opacity="0.8"/><rect x="168" y="798" width="12" height="12" class="legs"/></g>
+<g class="w2"><title>Arkitekt 1 (Plan)</title><circle cx="159" cy="713" r="7" fill="#f2b600"/><rect x="152" y="719" width="14" height="19" rx="3" fill="#9acd32"/><rect x="152" y="727" width="14" height="3" fill="#e9e9e9" opacity="0.8"/><rect x="153" y="738" width="12" height="12" class="legs"/></g>
+<g class="w3"><title>Landmåler 2 (Explore)</title><circle cx="160" cy="653" r="7" fill="#f2b600"/><rect x="153" y="659" width="14" height="19" rx="3" fill="#ff8c1a"/><rect x="153" y="667" width="14" height="3" fill="#e9e9e9" opacity="0.8"/><rect x="154" y="678" width="12" height="12" class="legs"/></g>
+<g class="w4"><title>Bas 1 (claude-code-guide)</title><circle cx="145" cy="593" r="7" fill="#f2b600"/><rect x="138" y="599" width="14" height="19" rx="3" fill="#ff8c1a"/><rect x="138" y="607" width="14" height="3" fill="#e9e9e9" opacity="0.8"/><rect x="139" y="618" width="12" height="12" class="legs"/></g>
+<rect x="490" y="872" width="110" height="58" rx="3" class="hut"/><rect x="498" y="884" width="34" height="20" rx="2" class="win"/><rect x="560" y="886" width="22" height="44" class="door"/><rect x="490" y="866" width="110" height="8" class="hutroof"/>
+<g class="lead"><title>Byggeleder (Claude) i arbeid</title><circle cx="630" cy="893" r="7" fill="#ffffff"/><rect x="623" y="899" width="14" height="19" rx="3" fill="#e8710a"/><rect x="623" y="907" width="14" height="3" fill="#e9e9e9" opacity="0.8"/><rect x="624" y="918" width="12" height="12" class="legs"/></g>
+<rect x="40" y="904" width="440" height="22" fill="url(#hz)"/>
+<rect x="60" y="926" width="8" height="6" class="cab"/><rect x="300" y="926" width="8" height="6" class="cab"/>
+</g>
+<g class="crn">
+<polygon class="flood" points="1450,200 1230,930 1570,930"/>
+<path class="lat" d="M1430 930V200M1470 930V200M1430 930L1470 890L1430 850L1470 810L1430 770L1470 730L1430 690L1470 650L1430 610L1470 570L1430 530L1470 490L1430 450L1470 410L1430 370L1470 330L1430 290L1470 250L1430 210"/>
+<rect x="1418" y="924" width="64" height="10" class="cab"/>
+<path class="lat" d="M1470 176H900M1470 196H900M1470 176L1440 196L1410 176L1380 196L1350 176L1320 196L1290 176L1260 196L1230 176L1200 196L1170 176L1140 196L1110 176L1080 196L1050 176L1020 196L990 176L960 196L930 176L900 196"/>
+<path class="lat" d="M1470 176H1570M1470 196H1570"/>
+<rect x="1522" y="196" width="46" height="44" class="wt"/>
+<path class="crane" d="M1440 176L1450 100L1460 176Z"/>
+<path class="tie" d="M1450 104L900 176M1450 104L1570 176"/>
+<rect x="1424" y="198" width="52" height="34" rx="4" class="cab"/>
+<rect x="1432" y="204" width="20" height="14" rx="2" class="win"/>
+<circle cx="1450" cy="98" r="7" class="beacon"/>
+<g class="trolley">
+<rect x="1234" y="194" width="32" height="10" rx="2" class="cab"/>
+<g class="sway">
+<g class="hoist"><line x1="1250" y1="204" x2="1250" y2="470" class="cable"/></g>
+<g class="lift">
+<path d="M1250 470L1196 500M1250 470L1304 500" class="tie"/>
+<rect x="1180" y="500" width="140" height="14" class="beam"/>
+<rect x="1186" y="514" width="128" height="12" class="beam" opacity="0.85"/>
+</g>
+</g>
+</g>
+</g>
+</svg>

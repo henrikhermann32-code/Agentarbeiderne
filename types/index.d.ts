@@ -89,6 +89,8 @@ declare module 'claude-code' {
       tab: Fane
       selected: string
       shift: Skift
+      /** Om panelet er åpnet av seg selv i denne økten; det skjer bare én gang. */
+      opened: boolean
       /** Hvem som gjorde hvert verktøykall, etter tool_use_id: figur og navn. */
       calls: StateFamily<string>
     }
