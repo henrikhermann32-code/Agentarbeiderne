@@ -1,7 +1,7 @@
 import { atom, memberOf, read, update } from 'claude-code'
 import type { EngineInterface, Register } from 'claude-code'
 
-import type { Arbeider, ArbeiderStatus, Fane, Hendelse, HendelseType, LederStatus } from '../types'
+import type { Arbeider, ArbeiderStatus, Fane, Hendelse, HendelseType, LederStatus, Plass } from '../types'
 
 type Slutt = Extract<ArbeiderStatus, 'ferdig' | 'feilet' | 'stoppet'>
 import {
@@ -65,12 +65,25 @@ const opened = atom({ plugin: 'byggeplass', key: 'opened' } as const, false)
 // Hvem som gjorde hvert verktøykall, så byggekortet i samtalen kan si det.
 const CALLS = { plugin: 'byggeplass', key: 'calls' } as const
 
+// Det som følger samtalen: en gjenopptatt økt får byggeplassen tilbake som den var.
+function saveAgents($: EngineInterface, fn: (list: Arbeider[]) => Arbeider[]) {
+  return update($, agents, fn, { lasts: 'transcript' })
+}
+
+function savePlass($: EngineInterface, fn: (p: Plass) => Plass) {
+  return update($, plass, fn, { lasts: 'transcript' })
+}
+
+function saveLog($: EngineInterface, fn: (list: Hendelse[]) => Hendelse[]) {
+  return update($, log, fn, { lasts: 'transcript' })
+}
+
 async function mark($: EngineInterface, id: string, fn: (worker: Arbeider) => Arbeider): Promise<boolean> {
   const list = await read($, agents)
   if (!list.some(worker => worker.id === id)) {
     return false
   }
-  await update($, agents, current => current.map(worker => (worker.id === id ? fn(worker) : worker)))
+  await saveAgents($, current => current.map(worker => (worker.id === id ? fn(worker) : worker)))
 
   return true
 }
@@ -78,7 +91,7 @@ async function mark($: EngineInterface, id: string, fn: (worker: Arbeider) => Ar
 async function addLog($: EngineInterface, kind: HendelseType, who: string, label: string, text: string): Promise<void> {
   const at = await $.clock.now()
   const entry: Hendelse = { at, kind, who, label, text: clip(text, 160) }
-  await update($, log, list => pushLog(list, entry))
+  await saveLog($, list => pushLog(list, entry))
 }
 
 // Skriver scenen bare når noe den viser er endret, så bakgrunnen tegnes sjelden på nytt.
@@ -98,7 +111,7 @@ async function refreshStatus($: EngineInterface): Promise<void> {
 // Ett verktøykall til på byggeplassen. Hver femte gir en ny etasje.
 async function bumpCalls($: EngineInterface, isLeader: boolean): Promise<void> {
   const before = (await read($, plass)).toolCalls
-  await update($, plass, p => ({
+  await savePlass($, p => ({
     ...p,
     toolCalls: p.toolCalls + 1,
     leaderCalls: p.leaderCalls + (isLeader ? 1 : 0),
@@ -120,7 +133,7 @@ async function reconcile($: EngineInterface): Promise<void> {
   }
   const known = new Map((await $.agent.list()).map(info => [info.id, info.status]))
   const t = await $.clock.now()
-  await update($, agents, current =>
+  await saveAgents($, current =>
     current.map(worker => {
       if (!isActive(worker) || worker.isWorkflow) {
         return worker
@@ -200,7 +213,7 @@ async function finish($: EngineInterface, id: string, status: Slutt, answer: str
     await addLog($, status, id, label, text)
     $.ui.toast(`${STATUS_MARK[status]} ${nameOf(worker)} ${text}`)
   }
-  await update($, agents, list => trim(list))
+  await saveAgents($, list => trim(list))
   await update($, now, () => t)
   await syncScene($)
   await refreshStatus($)
@@ -211,7 +224,7 @@ export const register: Register = on => {
 
   on('session.start', async ($, e, next) => {
     const t = await $.clock.now()
-    await update($, plass, p => (p.startedAt > 0 ? p : { ...p, startedAt: t }))
+    await savePlass($, p => (p.startedAt > 0 ? p : { ...p, startedAt: t }))
     await setLook($)
     await $.command.register({ name: 'byggeplass', description: 'Vis byggeplassen med agentene som arbeidere' })
     await $.command.register({ name: 'dagsrapport', description: 'Skriv dagsrapport fra byggeplassen' })
@@ -247,7 +260,7 @@ export const register: Register = on => {
       word === 'dag' || word === 'natt' || word === 'auto'
         ? word
         : (order[(order.indexOf(current) + 1) % order.length] ?? 'auto')
-    await update($, shift, () => chosen)
+    await update($, shift, () => chosen, { lasts: 'transcript' })
     await setLook($)
 
     return { text: `Skift: ${SHIFT_TEXT[chosen]}.` }
@@ -261,7 +274,7 @@ export const register: Register = on => {
     }
     const t = await $.clock.now()
     let isNew = false
-    await update($, agents, list => {
+    await saveAgents($, list => {
       if (list.some(worker => worker.id === id)) {
         isNew = false
 
@@ -297,7 +310,7 @@ export const register: Register = on => {
     await syncScene($)
     await refreshStatus($)
     if (!(await read($, opened))) {
-      await update($, opened, () => true)
+      await update($, opened, () => true, { lasts: 'transcript' })
       void $.ui.open({ id: PANE, title: TITLE })
     }
 
@@ -315,7 +328,7 @@ export const register: Register = on => {
   // Byggelederen er Claude i hovedsamtalen: i arbeid, venter på deg, eller pause.
   on('session.state', async ($, e, next) => {
     const leader: LederStatus = e.status === 'busy' ? 'jobber' : e.status === 'waiting' ? 'venter' : 'pause'
-    await update($, plass, p => ({
+    await savePlass($, p => ({
       ...p,
       leader,
       leaderWaitingFor: e.waitingFor,
@@ -334,7 +347,7 @@ export const register: Register = on => {
     const id = e.agentId
 
     if (!id) {
-      await update($, plass, p => ({ ...p, leader: 'jobber' as const, leaderTool: tool, leaderDetail: detail }))
+      await savePlass($, p => ({ ...p, leader: 'jobber' as const, leaderTool: tool, leaderDetail: detail }))
       if (e.tool_use_id) {
         await update($, { ...CALLS, id: e.tool_use_id }, () => `${LEADER_FIGURE} ${LEADER_NAME}`)
       }
@@ -343,7 +356,7 @@ export const register: Register = on => {
       try {
         return await next(e)
       } finally {
-        await update($, plass, p => (p.leaderTool === tool && p.leaderDetail === detail ? { ...p, leaderTool: undefined, leaderDetail: undefined } : p))
+        await savePlass($, p => (p.leaderTool === tool && p.leaderDetail === detail ? { ...p, leaderTool: undefined, leaderDetail: undefined } : p))
       }
     }
 
@@ -385,7 +398,7 @@ export const register: Register = on => {
     if (e.scene === SCENE_NAME) {
       const t = await $.clock.now()
       const target = craneTargetFromClick(e.x)
-      await update($, plass, p => ({ ...p, craneFrom: craneNow(p, t), craneTo: target, craneAt: t }))
+      await savePlass($, p => ({ ...p, craneFrom: craneNow(p, t), craneTo: target, craneAt: t }))
       await syncScene($)
     }
 
@@ -497,7 +510,7 @@ export const register: Register = on => {
     const current: Fane = await read($, tab)
     const chosen = await read($, selected)
     const entries = await read($, log)
-    const viewing = e.props.view.agentId
+    const viewing = e.props.view?.agentId
     const frame = Math.floor(t / FRAME_MS)
     const width = Math.max(16, e.props.bodyColumns)
     const active = list.filter(isActive)
@@ -710,7 +723,7 @@ export const register: Register = on => {
           )}
           {entries.length > 0 && (
             <Box marginTop={1}>
-              <Button key="tom-dagbok" label="Tøm dagboka" onPress={() => update($, log, () => [])} />
+              <Button key="tom-dagbok" label="Tøm dagboka" onPress={() => saveLog($, () => [])} />
             </Box>
           )}
         </Box>

@@ -1,6 +1,16 @@
 {
   "name": "byggeplass",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Gjør Claude Code til en byggeplass: tema med tårnkran og stillas, og agentene som arbeidere i et panel. Hold pekeren over en arbeider for å se hva den gjør.",
-  "types": "./types/index.d.ts"
+  "types": "./types/index.d.ts",
+  "license": "MIT",
+  "repository": "https://github.com/henrikhermann32-code/Agentarbeiderne",
+  "keywords": [
+    "byggeplass",
+    "agenter",
+    "tema",
+    "construction",
+    "agents",
+    "theme"
+  ]
 }

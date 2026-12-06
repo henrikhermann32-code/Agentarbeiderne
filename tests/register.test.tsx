@@ -414,3 +414,24 @@ test('panelet åpner seg ikke ved oppstart, bare første gang en arbeider møter
   await $.agent.spawn({ ...SPAWN, tool_use_id: 't2' })
   expect(spy.opens).toBe(1)
 })
+
+test('byggeplassen følger samtalen, så en gjenopptatt økt får den tilbake', async ($, on) => {
+  mock.clock(on, { now: 1_000 })
+  engine(on)
+  const kept: string[] = []
+  on('state.set', ($$, e, next) => {
+    if (e.lasts === 'transcript') {
+      kept.push(e.key)
+    }
+
+    return next(e)
+  })
+  await $.session.start({ cwd: '/', surface: 'desktop', isInteractive: true })
+  await $.agent.spawn(SPAWN)
+  await $.tool.call({ tool: 'Read', file_path: '/x/a.py', agentId: 'a1' })
+
+  expect(kept).toContain('agents')
+  expect(kept).toContain('plass')
+  expect(kept).toContain('log')
+  expect(kept).not.toContain('calls')
+})

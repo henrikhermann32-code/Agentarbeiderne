@@ -143,9 +143,15 @@ Arbeiderne har ulik hudtone og kjønn, så to med samme fag kan skilles fra hver
 
 Alle slags agenter vises: vanlige, i bakgrunnen, i arbeidsflyter og lagkamerater.
 
+Byggeplassen følger samtalen: gjenopptar du en økt, står arbeiderne, bygget og byggedagboka der de var.
+
 ## Slå av
 
 Åpne `/plugin` i terminalen, eller Plugins-menyen i Desktop, og slå av eller fjern **byggeplass**.
+
+## Lisens
+
+MIT. Se [LICENSE](LICENSE). Endringene står i [ENDRINGSLOGG.md](ENDRINGSLOGG.md).
 
 ## Utvikling
 
